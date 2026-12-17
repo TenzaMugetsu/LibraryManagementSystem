@@ -1,0 +1,4 @@
+@page
+@model AdminModel
+<h1>Облікові записи й журнал</h1><form method="post"><label>Ім’я <input name="name" required></label><label>Пароль нового користувача <input name="password" type="password"></label><label>Роль <select name="role"><option value="Reader">Читач</option><option value="Librarian">Бібліотекар</option></select></label><button>Створити або змінити роль</button></form>
+<table><tr><th>UTC</th><th>Оператор</th><th>Подія</th></tr>@foreach(var e in Model.Events){<tr><td>@e.AtUtc</td><td>@e.Actor</td><td>@e.Event</td></tr>}</table>

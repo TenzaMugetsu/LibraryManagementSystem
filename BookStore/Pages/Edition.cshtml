@@ -1,0 +1,7 @@
+@page
+@model EditionModel
+<h1>@Model.Item.Title</h1><p>@string.Join(", ",Model.Item.Credits.OrderBy(c=>c.Author.Name).Select(c=>c.Author.Name))</p>
+<dl><dt>Видавець</dt><dd>@Model.Item.Publisher</dd><dt>Рік</dt><dd>@Model.Item.Year</dd><dt>Обсяг</dt><dd>@Model.Item.Pages с.</dd><dt>Жанр</dt><dd>@Model.Item.Genre</dd><dt>ISBN</dt><dd>@(Model.Item.Isbn??"Не зазначено")</dd></dl>
+<p>Доступно: @Model.Counts.GetValueOrDefault(Status.Available). Видано: @Model.Counts.GetValueOrDefault(Status.Issued).</p>
+@if(Model.Pdf){<a asp-page="/Index" asp-page-handler="Pdf" asp-route-id="@Model.Item.Id">Отримати PDF</a>}
+@if(User.IsInRole("Admin")||User.IsInRole("Librarian")){<a asp-page="/Edit" asp-route-id="@Model.Item.Id">Редагувати опис</a>}

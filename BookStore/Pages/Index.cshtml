@@ -1,0 +1,6 @@
+@page
+@model IndexModel
+<h1>Каталог бібліотеки</h1><form method="get"><label>Назва <input asp-for="Q"></label><label>Автор <input asp-for="A"></label><label>Жанр <input asp-for="G"></label><label>ISBN <input asp-for="I"></label><button>Знайти</button></form>
+@if(Model.Rows.Count==0){<p>За заданими умовами видань немає.</p>}
+@foreach(var r in Model.Rows){<article><h2><a asp-page="/Edition" asp-route-id="@r.Id">@r.Title</a></h2><p>@string.Join(", ",r.Authors) · @r.Genre · ISBN @r.Isbn</p><p>Видання №@r.Id · Доступно примірників: @r.Available</p>@if(r.Pdf){<a asp-page-handler="Pdf" asp-route-id="@r.Id">Завантажити PDF</a>}</article>}
+@foreach(var n in new[]{Model.P-1,Model.P+1}.Where(n=>n>0 && (n<Model.P||Model.More))){<a asp-route-p="@n" asp-route-q="@Model.Q" asp-route-a="@Model.A" asp-route-g="@Model.G" asp-route-i="@Model.I">Сторінка @n</a>}

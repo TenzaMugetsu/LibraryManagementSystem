@@ -1,0 +1,17 @@
+@page
+@model DeskModel
+<h1>Робоче місце бібліотекаря</h1>
+<fieldset><legend>Нове видання</legend><form method="post" asp-page-handler="Book"><label>Назва <input name="title" required></label><label>Автори (через ;) <input name="authors" required></label><label>Жанр <input name="genre" required></label><label>Видавець <input name="publisher" required></label><label>Рік <input name="year" type="number" min="1" max="9999" required></label><label>Сторінки <input name="pages" type="number" min="1" required></label><label>ISBN <input name="isbn"></label><button>Додати</button></form></fieldset>
+<fieldset><legend>Облік фонду</legend>
+<form method="post" asp-page-handler="Copy"><label>№ видання <input type="number" name="bookId" required></label><label>Інвентарний номер <input name="inventory" required></label><button>Додати примірник</button></form>
+<form method="post" asp-page-handler="Patron"><label>Новий квиток <input name="card" required></label><button>Зареєструвати</button></form>
+<form method="post" asp-page-handler="Pdf" enctype="multipart/form-data"><label>№ видання <input type="number" name="bookId" required></label><label>PDF до 8 МіБ <input name="file" type="file" accept=".pdf" required></label><button>Приєднати PDF</button></form></fieldset>
+<h2>Примірники</h2><form method="get"><label>Інвентарний номер <input name="inventory"></label><button>Знайти</button></form>
+@foreach(var c in Model.Copies){<article><b>@c.Inventory · @c.Book.Title</b> <span class="badge @c.State">@(c.State switch {Status.Available=>"Доступний",Status.Issued=>"Виданий",Status.Lost=>"Втрачений",_=>"Списаний"})</span>
+<form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@c.Id"><input type="hidden" name="version" value="@Convert.ToBase64String(c.Version)">
+@if(c.State==Status.Available){<label>Квиток <input name="card"></label><button name="action" value="issue">Видати</button><button name="action" value="lose">Зафіксувати втрату</button>}
+@if(c.State==Status.Issued){<button name="action" value="return">Повернути</button>}
+@if(c.State==Status.Lost){<button name="action" value="find">Знайдено</button>}
+@if(c.State==Status.Available||c.State==Status.Lost){<button name="action" value="retire" onclick="return confirm('Списати примірник? Повернути його в обіг через інтерфейс буде неможливо.')">Списати</button>}</form></article>}
+<h2>Останні операції видачі (UTC)</h2><table><tr><th>Примірник</th><th>Квиток</th><th>Видача</th><th>Повернення</th></tr>
+@foreach(var l in Model.Loans){<tr><td>@l.Copy.Inventory</td><td>@l.Patron.Card</td><td>@l.IssuedUtc</td><td>@l.ReturnedUtc</td></tr>}</table>
